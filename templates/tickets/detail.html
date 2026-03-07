@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="h4 mb-3">Ticket #{{ ticket.id }}</h1>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">{{ ticket.subject }}</h5>
+        <p class="card-text">{{ ticket.description }}</p>
+        <div class="row">
+            <div class="col-md-3"><strong>Category:</strong> {{ ticket.get_category_display }}</div>
+            <div class="col-md-3"><strong>Status:</strong> {{ ticket.get_status_display }}</div>
+            <div class="col-md-3"><strong>Priority:</strong> {{ ticket.get_priority_display }}</div>
+            <div class="col-md-3"><strong>Assigned:</strong> {{ ticket.assigned_to|default:"-" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Comments</div>
+    <div class="card-body">
+        {% for comment in comments %}
+        <div class="mb-3">
+            <div class="small text-muted">{{ comment.author }} - {{ comment.created_at }}</div>
+            <div>{{ comment.body }}</div>
+        </div>
+        {% empty %}
+        <p class="text-muted">No comments yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Add Comment</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

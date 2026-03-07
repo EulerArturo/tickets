@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Coordinator Dashboard</h1>
+    <a class="btn btn-outline-secondary" href="{% url 'tickets:dashboard_csv' %}">Export CSV</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-bg-dark">
+            <div class="card-body">
+                <div class="h6">Average SLA (minutes)</div>
+                <div class="display-6">{{ sla_minutes }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Tickets by Category</div>
+            <div class="card-body">
+                <canvas id="categoryChart" height="180"></canvas>
+            </div>
+            <div class="card-footer bg-white">
+                <ul class="list-group list-group-flush">
+                    {% for row in tickets_by_category %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ row.label }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ row.total }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">No data.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">Workload by Technician</div>
+            <div class="card-body">
+                <canvas id="workloadChart" height="180"></canvas>
+            </div>
+            <div class="card-footer bg-white">
+                <ul class="list-group list-group-flush">
+                    {% for tech in workload_by_tech %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ tech.username }}</span>
+                        <span class="badge bg-secondary rounded-pill">{{ tech.open_count }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">No data.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ category_chart|json_script:"category-chart" }}
+{{ workload_chart|json_script:"workload-chart" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+    const categoryData = JSON.parse(document.getElementById("category-chart").textContent);
+    const workloadData = JSON.parse(document.getElementById("workload-chart").textContent);
+
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: categoryData.labels,
+            datasets: [{
+                data: categoryData.values,
+                backgroundColor: ["#0d6efd", "#198754", "#6c757d", "#ffc107"],
+            }]
+        },
+        options: {
+            plugins: { legend: { position: "bottom" } }
+        }
+    });
+
+    new Chart(document.getElementById("workloadChart"), {
+        type: "bar",
+        data: {
+            labels: workloadData.labels,
+            datasets: [{
+                label: "Open tickets",
+                data: workloadData.values,
+                backgroundColor: "#0d6efd"
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
+{% endblock %}

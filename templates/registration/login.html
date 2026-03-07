@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+	:root {
+		--login-bg-image: url("/static/img/Fondo.png");
+	}
+
+	body {
+		background: #0b1220;
+		margin: 0;
+	}
+
+	main.container {
+		max-width: 100%;
+		padding: 0 !important;
+		margin: 0 !important;
+	}
+
+	.navbar {
+		display: none !important;
+	}
+
+	.navbar .navbar-brand,
+	.navbar .nav-link {
+		color: rgba(248, 250, 252, 0.9) !important;
+	}
+
+	.navbar .nav-link:hover {
+		color: #ffffff !important;
+	}
+
+	.login-nav {
+		position: absolute;
+		top: 0.75rem;
+		left: 0;
+		right: 0;
+		z-index: 5;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0 2.5rem;
+		font-size: 0.85rem;
+	}
+
+	.login-nav-left,
+	.login-nav-right {
+		display: flex;
+		gap: 1rem;
+	}
+
+	.login-nav a {
+		color: rgba(248, 250, 252, 0.9);
+		text-decoration: none;
+		padding: 0.1rem 0.1rem;
+		border-radius: 0;
+		background: transparent;
+		border: 0;
+		border-bottom: 1px solid transparent;
+		transition: color 160ms ease, border-color 160ms ease;
+	}
+
+	.login-nav a:hover {
+		color: #ffffff;
+		border-color: rgba(248, 250, 252, 0.7);
+	}
+
+	.login-page {
+		min-height: 100vh;
+		display: grid;
+		place-items: center;
+		padding: 4.5rem 1.5rem 4.5rem;
+		border-radius: 0;
+		margin: 0;
+		background-image:
+			linear-gradient(120deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.35)),
+			radial-gradient(1100px 420px at 10% -10%, rgba(37, 99, 235, 0.28), transparent 55%),
+			radial-gradient(1000px 360px at 95% 5%, rgba(14, 116, 144, 0.28), transparent 60%),
+			var(--login-bg-image);
+		background-size: cover;
+		background-position: center;
+	}
+
+
+	.login-shell {
+		width: min(1100px, 100%);
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: 2rem;
+		align-items: center;
+	}
+
+	.login-hero {
+		color: #f8fafc;
+		padding: 1.5rem 1rem;
+	}
+
+	.login-hero h2 {
+		margin: 0 0 1rem -1px;
+		font-size: clamp(1.55rem, 1.6vw + 1.2rem, 2.2rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	.login-hero p {
+		margin: 0 0 1.75rem;
+		max-width: 28ch;
+		color: rgba(248, 250, 252, 0.78);
+		font-size: 0.95rem;
+	}
+
+	.login-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.login-badge {
+		padding: 0.4rem 0.75rem;
+		border-radius: 999px;
+		background: rgba(248, 250, 252, 0.1);
+		border: 1px solid rgba(248, 250, 252, 0.16);
+		font-size: 0.8rem;
+		letter-spacing: 0.02em;
+	}
+
+	.login-card {
+		position: relative;
+		padding: 2.6rem 2.5rem 2.8rem;
+		border-radius: 22px;
+		max-width: 360px;
+		width: 100%;
+		text-align: center;
+		color: rgba(248, 250, 252, 0.92);
+		background: rgba(15, 23, 42, 0.38);
+		border: 1px solid rgba(248, 250, 252, 0.2);
+		box-shadow:
+			0 1px 1px rgba(15, 23, 42, 0.08),
+			0 18px 40px rgba(15, 23, 42, 0.22),
+			0 44px 100px rgba(15, 23, 42, 0.26);
+		backdrop-filter: blur(30px) saturate(120%);
+		justify-self: start;
+	}
+
+	.login-card::before {
+		content: "";
+		position: absolute;
+		inset: -25% 30% auto -15%;
+		height: 160px;
+		background: radial-gradient(circle, rgba(99, 102, 241, 0.22), transparent 68%);
+		pointer-events: none;
+	}
+
+	.login-header {
+		display: grid;
+		gap: 0.5rem;
+		margin-bottom: 1.75rem;
+	}
+
+	.login-avatar {
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		margin: 0 auto 0.6rem;
+		background:
+			linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(37, 99, 235, 0.45)),
+			url("/static/img/avatar.png");
+		background-size: cover;
+		background-position: center;
+		background-blend-mode: screen;
+		border: 2px solid rgba(96, 165, 250, 0.75);
+		box-shadow:
+			0 12px 30px rgba(15, 23, 42, 0.3),
+			0 0 0 6px rgba(15, 23, 42, 0.2),
+			inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+	}
+
+	.login-title {
+		margin: 0 0 0 -2px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+		color: #f8fafc;
+	}
+
+	.login-subtitle {
+		margin: 0;
+		color: rgba(15, 23, 42, 0.64);
+		font-size: 0.95rem;
+	}
+
+	.login-accent {
+		width: 56px;
+		height: 4px;
+		border-radius: 999px;
+		background: linear-gradient(90deg, rgba(37, 99, 235, 0.9), rgba(14, 116, 144, 0.9));
+	}
+
+	.login-form label {
+		display: block;
+		margin-bottom: 0.35rem;
+		font-weight: 600;
+		color: rgba(248, 250, 252, 0.85);
+		letter-spacing: 0.01em;
+		text-align: center;
+	}
+
+	.login-field {
+		margin-bottom: 1rem;
+	}
+
+	.login-input {
+		width: 100%;
+		border-radius: 12px;
+		border: 1px solid rgba(248, 250, 252, 0.25);
+		padding: 0.65rem 0.85rem;
+		transition: border-color 180ms ease, box-shadow 180ms ease;
+		background: rgba(15, 23, 42, 0.35);
+		text-align: center;
+		color: #f8fafc;
+	}
+
+	.login-input:focus-visible {
+		outline: 3px solid rgba(37, 99, 235, 0.25);
+		outline-offset: 2px;
+		border-color: rgba(37, 99, 235, 0.6);
+		box-shadow: 0 0 0 3px rgba(14, 116, 144, 0.15);
+	}
+
+	.login-input::placeholder {
+		color: rgba(248, 250, 252, 0.7);
+	}
+
+	.login-alert {
+		margin-bottom: 1.25rem;
+	}
+
+	.btn-login {
+		width: 100%;
+		border-radius: 12px;
+		padding: 0.7rem 1rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+		transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+	}
+
+	.btn-login:hover {
+		transform: translateY(-1px);
+		box-shadow: 0 14px 30px rgba(37, 99, 235, 0.32);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.login-form input,
+		.btn-login {
+			transition: none;
+		}
+
+		.btn-login:hover {
+			transform: none;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.login-shell {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.login-hero {
+			text-align: center;
+		}
+
+		.login-hero p {
+			margin-left: auto;
+			margin-right: auto;
+		}
+
+		.login-badges {
+			justify-content: center;
+		}
+
+		.login-card {
+			justify-self: center;
+		}
+	}
+
+	@media (max-width: 576px) {
+		.login-page {
+			padding: 2.75rem 1.1rem 3rem;
+		}
+
+		.login-card {
+			padding: 2.2rem 1.8rem 2.4rem;
+		}
+	}
+</style>
+
+<main class="login-page">
+	<nav class="login-nav" aria-label="Principal">
+		<div class="login-nav-left">
+			<a href="/">ITSM</a>
+			<a href="/">My Tickets</a>
+			<a href="/tech/">Tech</a>
+			<a href="/dashboard/">Dashboard</a>
+		</div>
+		<div class="login-nav-right">
+			<a href="/accounts/login/">Login</a>
+		</div>
+	</nav>
+	<div class="login-shell">
+		<section class="login-card" aria-labelledby="login-title">
+			<header class="login-header">
+				<div class="login-avatar" aria-hidden="true"></div>
+				<h1 id="login-title" class="h4 login-title">Iniciar sesion</h1>
+			</header>
+
+			{% if form.errors %}
+			<div class="alert alert-danger login-alert" role="alert" aria-live="polite">
+				Usuario o contraseña incorrectos. Verifica tus datos e intenta de nuevo.
+			</div>
+			{% endif %}
+
+			<form class="login-form" method="post" autocomplete="on">
+				{% csrf_token %}
+				<div class="login-field">
+					<label class="visually-hidden" for="id_username">Nombre de usuario</label>
+					<input
+						class="login-input"
+						type="text"
+						name="username"
+						id="id_username"
+						autocomplete="username"
+						placeholder="Nombre de usuario"
+						value="{{ form.username.value|default_if_none:"" }}"
+						required
+					/>
+					{% if form.username.errors %}
+					<div class="invalid-feedback d-block">{{ form.username.errors|striptags }}</div>
+					{% endif %}
+				</div>
+				<div class="login-field">
+					<label class="visually-hidden" for="id_password">Contraseña</label>
+					<input
+						class="login-input"
+						type="password"
+						name="password"
+						id="id_password"
+						autocomplete="current-password"
+						placeholder="Contraseña"
+						required
+					/>
+					{% if form.password.errors %}
+					<div class="invalid-feedback d-block">{{ form.password.errors|striptags }}</div>
+					{% endif %}
+				</div>
+				<button class="btn btn-primary btn-login" type="submit">Ingresar</button>
+			</form>
+		</section>
+
+		<section class="login-hero" aria-labelledby="login-hero-title">
+			<h2 id="login-hero-title">Mesa de Servicio, claridad primero.</h2>
+			<p>Gestiona incidencias, controla SLAs y entrega soporte rapido y humano.</p>
+			<div class="login-badges">
+				<span class="login-badge">Incidentes</span>
+				<span class="login-badge">SLAs</span>
+				<span class="login-badge">Equipos</span>
+			</div>
+		</section>
+	</div>
+</main>
+{% endblock %}

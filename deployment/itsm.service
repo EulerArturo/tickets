@@ -1,0 +1,14 @@
+[Unit]
+Description=ITSM Django app
+After=network.target
+
+[Service]
+User=ubuntu
+Group=www-data
+WorkingDirectory=/var/www/itsm
+EnvironmentFile=/var/www/itsm/.env
+ExecStart=/var/www/itsm/.venv/bin/gunicorn config.wsgi:application --config /var/www/itsm/deployment/gunicorn.conf.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

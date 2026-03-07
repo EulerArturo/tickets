@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h1 class="h4 mb-2">Access denied</h1>
+        <p class="text-muted mb-4">
+            You do not have permission to view this page. If you believe this is a mistake,
+            contact your coordinator or request access.
+        </p>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="/">Go to My Tickets</a>
+            <a class="btn btn-outline-secondary" href="/accounts/login/">Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
