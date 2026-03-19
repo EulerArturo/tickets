@@ -1,43 +1,316 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1 class="h4 mb-3">Ticket #{{ ticket.id }}</h1>
+<style>
+    :root {
+        --login-bg-image: url("/static/img/Fondo.png");
+    }
 
-<div class="card mb-4">
-    <div class="card-body">
-        <h5 class="card-title">{{ ticket.subject }}</h5>
-        <p class="card-text">{{ ticket.description }}</p>
-        <div class="row">
-            <div class="col-md-3"><strong>Category:</strong> {{ ticket.get_category_display }}</div>
-            <div class="col-md-3"><strong>Status:</strong> {{ ticket.get_status_display }}</div>
-            <div class="col-md-3"><strong>Priority:</strong> {{ ticket.get_priority_display }}</div>
-            <div class="col-md-3"><strong>Assigned:</strong> {{ ticket.assigned_to|default:"-" }}</div>
+    body {
+        background: #0b1220;
+        margin: 0;
+    }
+
+    main.container {
+        max-width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .navbar {
+        display: none !important;
+    }
+
+    .login-nav {
+        position: absolute;
+        top: 0.75rem;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2.5rem;
+        font-size: 0.85rem;
+    }
+
+    .login-nav-left,
+    .login-nav-right {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .login-nav a,
+    .login-nav-link {
+        color: rgba(248, 250, 252, 0.9);
+        text-decoration: none;
+        padding: 0.1rem 0.1rem;
+        border-bottom: 1px solid transparent;
+        transition: color 160ms ease, border-color 160ms ease;
+        background: transparent;
+        border: 0;
+    }
+
+    .login-nav a:hover,
+    .login-nav-link:hover {
+        color: #ffffff;
+        border-color: rgba(248, 250, 252, 0.7);
+    }
+
+    .detail-page {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 4.5rem 1.5rem 4.5rem;
+        background:
+            linear-gradient(120deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.35)),
+            radial-gradient(1100px 420px at 10% -10%, rgba(37, 99, 235, 0.28), transparent 55%),
+            radial-gradient(1000px 360px at 95% 5%, rgba(14, 116, 144, 0.28), transparent 60%),
+            var(--login-bg-image);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .detail-shell {
+        width: min(1100px, 100%);
+        color: rgba(248, 250, 252, 0.92);
+    }
+
+    .detail-card {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(248, 250, 252, 0.18);
+        border-radius: 18px;
+        box-shadow:
+            0 1px 1px rgba(15, 23, 42, 0.08),
+            0 18px 40px rgba(15, 23, 42, 0.22),
+            0 44px 100px rgba(15, 23, 42, 0.26);
+        backdrop-filter: blur(26px) saturate(120%);
+    }
+
+    .detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+
+    .detail-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+        color: #f8fafc;
+    }
+
+    .detail-summary {
+        margin: 0.4rem 0 1rem;
+        color: rgba(248, 250, 252, 0.86);
+    }
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .detail-pill {
+        padding: 0.55rem 0.75rem;
+        border-radius: 14px;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(248, 250, 252, 0.18);
+    }
+
+    .detail-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(248, 250, 252, 0.75);
+    }
+
+    .detail-value {
+        font-weight: 600;
+        margin-top: 0.3rem;
+        color: rgba(248, 250, 252, 0.92);
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .status-open { background: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+    .status-in-progress { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .status-resolved { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .status-closed { background: rgba(100, 116, 139, 0.2); color: #cbd5f5; }
+
+    .priority-low { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .priority-medium { background: rgba(251, 191, 36, 0.2); color: #fcd34d; }
+    .priority-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .priority-critical { background: rgba(126, 34, 206, 0.2); color: #d8b4fe; }
+
+    .detail-attachment a {
+        color: #bfdbfe;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .detail-attachment a:hover {
+        text-decoration: underline;
+    }
+
+    .detail-thumb {
+        width: 120px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid rgba(248, 250, 252, 0.2);
+        margin-top: 0.6rem;
+    }
+
+    .comment-card {
+        margin-top: 1rem;
+    }
+
+    .comment-body {
+        color: rgba(248, 250, 252, 0.9);
+    }
+
+    .glass-input {
+        background: rgba(15, 23, 42, 0.4) !important;
+        border: 1px solid rgba(248, 250, 252, 0.2) !important;
+        color: rgba(248, 250, 252, 0.95) !important;
+    }
+
+    .detail-card .card-header,
+    .detail-card .card-body {
+        color: rgba(248, 250, 252, 0.9);
+    }
+
+    .detail-card .text-muted {
+        color: rgba(226, 232, 240, 0.7) !important;
+    }
+
+    .detail-card textarea,
+    .detail-card input,
+    .detail-card select {
+        background: rgba(15, 23, 42, 0.4) !important;
+        border: 1px solid rgba(248, 250, 252, 0.22) !important;
+        color: rgba(248, 250, 252, 0.95) !important;
+    }
+
+    @media (max-width: 900px) {
+        .detail-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="detail-page">
+    <nav class="login-nav" aria-label="Principal">
+        <div class="login-nav-left">
+            <a href="/">ITSM</a>
+            <a href="/">Mis Tickets</a>
+            <a href="/tech/">Tecnico</a>
+            <a href="/dashboard/">Panel</a>
+        </div>
+        <div class="login-nav-right">
+            <form method="post" action="/accounts/logout/" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-link p-0 login-nav-link" type="submit">Cerrar sesion</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="detail-shell">
+        <div class="detail-header">
+            <h1 class="detail-title">Ticket #{{ ticket.id }}</h1>
+        </div>
+
+        <div class="card detail-card">
+            <div class="card-body">
+                <div class="detail-title">{{ ticket.subject }}</div>
+                <p class="detail-summary">{{ ticket.description }}</p>
+
+                {% if ticket.attachment %}
+                <div class="detail-attachment">
+                    <span class="detail-label">Adjunto</span>
+                    <div>
+                        <a href="{{ ticket.attachment.url }}" target="_blank" rel="noopener">Ver archivo</a>
+                    </div>
+                    {% with ticket.attachment.url|lower as attachment_url %}
+                        {% if ".png" in attachment_url or ".jpg" in attachment_url or ".jpeg" in attachment_url or ".gif" in attachment_url or ".webp" in attachment_url %}
+                        <img
+                            src="{{ ticket.attachment.url }}"
+                            alt="Adjunto del ticket"
+                            class="detail-thumb"
+                        />
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                {% endif %}
+
+                <div class="detail-grid">
+                    <div class="detail-pill">
+                        <div class="detail-label">Categoria</div>
+                        <div class="detail-value">{{ ticket.get_category_display }}</div>
+                    </div>
+                    <div class="detail-pill">
+                        <div class="detail-label">Estado</div>
+                        <div class="detail-value">
+                            <span class="pill status-{{ ticket.status|slugify }}">{{ ticket.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <div class="detail-pill">
+                        <div class="detail-label">Prioridad</div>
+                        <div class="detail-value">
+                            <span class="pill priority-{{ ticket.priority|slugify }}">{{ ticket.get_priority_display }}</span>
+                        </div>
+                    </div>
+                    <div class="detail-pill">
+                        <div class="detail-label">Asignado</div>
+                        <div class="detail-value">{{ ticket.assigned_to|default:"-" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card detail-card comment-card">
+            <div class="card-header">Comentarios</div>
+            <div class="card-body">
+                {% for comment in comments %}
+                <div class="mb-3">
+                    <div class="small text-muted">{{ comment.author }} - {{ comment.created_at }}</div>
+                    <div class="comment-body">{{ comment.body }}</div>
+                </div>
+                {% empty %}
+                <p class="text-muted">Aun no hay comentarios.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="card detail-card comment-card">
+            <div class="card-header">Agregar comentario</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ comment_form.as_p }}
+                    <button class="btn btn-primary" type="submit">Enviar</button>
+                </form>
+            </div>
         </div>
     </div>
-</div>
-
-<div class="card mb-4">
-    <div class="card-header">Comments</div>
-    <div class="card-body">
-        {% for comment in comments %}
-        <div class="mb-3">
-            <div class="small text-muted">{{ comment.author }} - {{ comment.created_at }}</div>
-            <div>{{ comment.body }}</div>
-        </div>
-        {% empty %}
-        <p class="text-muted">No comments yet.</p>
-        {% endfor %}
-    </div>
-</div>
-
-<div class="card">
-    <div class="card-header">Add Comment</div>
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            {{ comment_form.as_p }}
-            <button class="btn btn-primary" type="submit">Send</button>
-        </form>
-    </div>
-</div>
+</section>
 {% endblock %}

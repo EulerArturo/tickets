@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -15,20 +15,20 @@
         <a class="navbar-brand" href="/">ITSM</a>
         <div class="collapse navbar-collapse">
             <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="/">My Tickets</a></li>
-                <li class="nav-item"><a class="nav-link" href="/tech/">Tech</a></li>
-                <li class="nav-item"><a class="nav-link" href="/dashboard/">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/">Mis Tickets</a></li>
+                <li class="nav-item"><a class="nav-link" href="/tech/">Tecnico</a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard/">Panel</a></li>
             </ul>
             <ul class="navbar-nav">
                 {% if user.is_authenticated %}
                 <li class="nav-item">
                     <form method="post" action="/accounts/logout/" class="d-inline">
                         {% csrf_token %}
-                        <button class="nav-link btn btn-link p-0" type="submit">Logout</button>
+                        <button class="nav-link btn btn-link p-0" type="submit">Cerrar sesion</button>
                     </form>
                 </li>
                 {% else %}
-                <li class="nav-item"><a class="nav-link" href="/accounts/login/">Login</a></li>
+                <li class="nav-item"><a class="nav-link" href="/accounts/login/">Iniciar sesion</a></li>
                 {% endif %}
             </ul>
         </div>

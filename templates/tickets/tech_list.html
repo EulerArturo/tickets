@@ -1,67 +1,292 @@
 {% extends "base.html" %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 mb-0">Assigned Tickets</h1>
-    <form class="d-flex gap-2" method="get">
-        <input
-            class="form-control"
-            type="search"
-            name="q"
-            placeholder="Search subject or description"
-            value="{{ query }}"
-        />
-        <select class="form-select" name="category">
-            <option value="">All categories</option>
-            {% for value, label in category_choices %}
-            <option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <select class="form-select" name="status">
-            <option value="">All status</option>
-            {% for value, label in status_choices %}
-            <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <select class="form-select" name="priority">
-            <option value="">All priority</option>
-            {% for value, label in priority_choices %}
-            <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <button class="btn btn-outline-primary" type="submit">Filter</button>
-        <a class="btn btn-outline-secondary" href="{% url 'tickets:tech_list' %}">Reset</a>
-    </form>
-</div>
+<style>
+    :root {
+        --login-bg-image: url("/static/img/Fondo.png");
+    }
 
-<div class="card">
-    <div class="table-responsive">
-        <table class="table table-striped mb-0">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Subject</th>
-                    <th>Category</th>
-                    <th>Status</th>
-                    <th>Priority</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for ticket in tickets %}
-                <tr>
-                    <td>{{ ticket.id }}</td>
-                    <td>{{ ticket.subject }}</td>
-                    <td>{{ ticket.get_category_display }}</td>
-                    <td>{{ ticket.get_status_display }}</td>
-                    <td>{{ ticket.get_priority_display }}</td>
-                    <td><a href="{% url 'tickets:tech_update' ticket.id %}">Update</a></td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="6" class="text-center">No assigned tickets.</td></tr>
+    body {
+        background: #0b1220;
+        margin: 0;
+    }
+
+    main.container {
+        max-width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .navbar {
+        display: none !important;
+    }
+
+    .login-nav {
+        position: absolute;
+        top: 0.75rem;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2.5rem;
+        font-size: 0.85rem;
+    }
+
+    .login-nav-left,
+    .login-nav-right {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .login-nav a,
+    .login-nav-link {
+        color: rgba(248, 250, 252, 0.9);
+        text-decoration: none;
+        padding: 0.1rem 0.1rem;
+        border-bottom: 1px solid transparent;
+        transition: color 160ms ease, border-color 160ms ease;
+        background: transparent;
+        border: 0;
+    }
+
+    .login-nav a:hover,
+    .login-nav-link:hover {
+        color: #ffffff;
+        border-color: rgba(248, 250, 252, 0.7);
+    }
+
+    .tickets-page {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 4.5rem 1.5rem 4.5rem;
+        background:
+            linear-gradient(120deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.35)),
+            radial-gradient(1100px 420px at 10% -10%, rgba(37, 99, 235, 0.28), transparent 55%),
+            radial-gradient(1000px 360px at 95% 5%, rgba(14, 116, 144, 0.28), transparent 60%),
+            var(--login-bg-image);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .tickets-shell {
+        width: min(1100px, 100%);
+    }
+
+    .tickets-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .tickets-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+    }
+
+    .filter-panel {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.6rem;
+        align-items: center;
+        margin-bottom: 1.1rem;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+    }
+
+    .filter-search {
+        flex: 1 1 360px;
+        min-width: 280px;
+        padding: 0.7rem 1rem;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(248, 250, 252, 0.22) !important;
+        color: rgba(248, 250, 252, 0.95) !important;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.12);
+    }
+
+    .filter-search::placeholder {
+        color: rgba(248, 250, 252, 0.7);
+    }
+
+    .filter-panel select,
+    .filter-panel .btn {
+        border-radius: 999px;
+    }
+
+    .filter-panel .form-select {
+        min-width: 180px;
+    }
+
+    .glass-field {
+        background: rgba(15, 23, 42, 0.45) !important;
+        border: 1px solid rgba(248, 250, 252, 0.18) !important;
+        color: rgba(248, 250, 252, 0.92) !important;
+    }
+
+    .tickets-subtitle {
+        color: rgba(248, 250, 252, 0.78);
+    }
+
+    .tickets-card {
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+        overflow: hidden;
+    }
+
+    .tickets-table {
+        margin: 0;
+    }
+
+    .tickets-table thead {
+        background: rgba(15, 23, 42, 0.04);
+    }
+
+    .tickets-table th {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(15, 23, 42, 0.6);
+    }
+
+    .tickets-table tbody tr:hover {
+        background: rgba(15, 23, 42, 0.03);
+    }
+
+    .ticket-link {
+        color: #0d6efd;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .ticket-link:hover {
+        text-decoration: underline;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .status-open { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+    .status-in-progress { background: rgba(234, 179, 8, 0.16); color: #a16207; }
+    .status-resolved { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    .status-closed { background: rgba(100, 116, 139, 0.14); color: #475569; }
+
+    .priority-low { background: rgba(34, 197, 94, 0.14); color: #15803d; }
+    .priority-medium { background: rgba(251, 191, 36, 0.16); color: #b45309; }
+    .priority-high { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+    .priority-critical { background: rgba(126, 34, 206, 0.16); color: #6d28d9; }
+</style>
+
+<section class="tickets-page">
+    <nav class="login-nav" aria-label="Principal">
+        <div class="login-nav-left">
+            <a href="/">ITSM</a>
+            <a href="/">Mis Tickets</a>
+            <a href="/tech/">Tecnico</a>
+            <a href="/dashboard/">Panel</a>
+        </div>
+        <div class="login-nav-right">
+            <form method="post" action="/accounts/logout/" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-link p-0 login-nav-link" type="submit">Cerrar sesion</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="tickets-shell">
+        <form class="filter-panel" method="get">
+            <input
+                class="form-control filter-search glass-field"
+                type="search"
+                name="q"
+                placeholder="Buscar tickets"
+                value="{{ query }}"
+            />
+            <select class="form-select glass-field" name="category">
+                <option value="">Todas las categorias</option>
+                {% for value, label in category_choices %}
+                <option value="{{ value }}" {% if category_filter == value %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
-            </tbody>
-        </table>
+            </select>
+            <select class="form-select glass-field" name="status">
+                <option value="">Todos los estados</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select class="form-select glass-field" name="priority">
+                <option value="">Todas las prioridades</option>
+                {% for value, label in priority_choices %}
+                <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-primary" type="submit">Filtrar</button>
+            <a class="btn btn-outline-secondary" href="{% url 'tickets:tech_list' %}">Reset</a>
+        </form>
+
+        <div class="tickets-header">
+            <div>
+                <h1 class="tickets-title">Tickets asignados</h1>
+                <p class="tickets-subtitle mb-0">Gestiona y prioriza los casos activos.</p>
+            </div>
+        </div>
+
+        <div class="card tickets-card">
+            <div class="table-responsive">
+                <table class="table tickets-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Asunto</th>
+                            <th>Categoria</th>
+                            <th>Estado</th>
+                            <th>Prioridad</th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in tickets %}
+                        <tr>
+                            <td>{{ ticket.id }}</td>
+                            <td>{{ ticket.subject }}</td>
+                            <td>{{ ticket.get_category_display }}</td>
+                            <td>
+                                <span class="pill status-{{ ticket.status|slugify }}">
+                                    {{ ticket.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="pill priority-{{ ticket.priority|slugify }}">
+                                    {{ ticket.get_priority_display }}
+                                </span>
+                            </td>
+                            <td><a class="ticket-link" href="{% url 'tickets:detail' ticket.id %}">Ver detalle</a></td>
+                            <td><a class="ticket-link" href="{% url 'tickets:tech_update' ticket.id %}">Actualizar</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center">No hay tickets asignados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 {% endblock %}

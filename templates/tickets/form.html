@@ -1,15 +1,375 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1 class="h4 mb-3">{{ title }}</h1>
+{% if title == "Actualizar Ticket" %}
+<style>
+    :root {
+        --login-bg-image: url("/static/img/Fondo.png");
+    }
 
-<div class="card">
-    <div class="card-body">
+    body {
+        background: #0b1220;
+        margin: 0;
+    }
+
+    main.container {
+        max-width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .navbar {
+        display: none !important;
+    }
+
+    .login-nav {
+        position: absolute;
+        top: 0.75rem;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2.5rem;
+        font-size: 0.85rem;
+    }
+
+    .login-nav-left,
+    .login-nav-right {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .login-nav a,
+    .login-nav-link {
+        color: rgba(248, 250, 252, 0.9);
+        text-decoration: none;
+        padding: 0.1rem 0.1rem;
+        border-bottom: 1px solid transparent;
+        transition: color 160ms ease, border-color 160ms ease;
+        background: transparent;
+        border: 0;
+    }
+
+    .login-nav a:hover,
+    .login-nav-link:hover {
+        color: #ffffff;
+        border-color: rgba(248, 250, 252, 0.7);
+    }
+
+    .update-page {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 4.5rem 1.5rem 4.5rem;
+        background:
+            linear-gradient(120deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.35)),
+            radial-gradient(1100px 420px at 10% -10%, rgba(37, 99, 235, 0.28), transparent 55%),
+            radial-gradient(1000px 360px at 95% 5%, rgba(14, 116, 144, 0.28), transparent 60%),
+            var(--login-bg-image);
+        background-size: cover;
+        background-position: center;
+    }
+
+    .update-card {
+        width: min(440px, 100%);
+        padding: 2.2rem 2.4rem 2.4rem;
+        border-radius: 22px;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(248, 250, 252, 0.18);
+        box-shadow:
+            0 1px 1px rgba(15, 23, 42, 0.08),
+            0 18px 40px rgba(15, 23, 42, 0.22),
+            0 44px 100px rgba(15, 23, 42, 0.26);
+        backdrop-filter: blur(26px) saturate(120%);
+        color: rgba(248, 250, 252, 0.92);
+    }
+
+    .update-title {
+        margin: 0 0 1.25rem;
+        text-align: center;
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #f8fafc;
+    }
+
+    .update-card label {
+        font-weight: 600;
+        color: rgba(248, 250, 252, 0.85);
+    }
+
+    .update-card select,
+    .update-card input {
+        background: rgba(15, 23, 42, 0.45) !important;
+        border: 1px solid rgba(248, 250, 252, 0.2) !important;
+        color: rgba(248, 250, 252, 0.95) !important;
+        border-radius: 12px;
+        margin-left: 12px;
+    }
+
+    .update-actions {
+        margin-top: 1.25rem;
+        text-align: center;
+    }
+
+    .update-actions .btn {
+        min-width: 140px;
+        border-radius: 12px;
+        font-weight: 600;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+    }
+</style>
+
+<section class="update-page">
+    <nav class="login-nav" aria-label="Principal">
+        <div class="login-nav-left">
+            <a href="/">ITSM</a>
+            <a href="/">Mis Tickets</a>
+            <a href="/tech/">Tecnico</a>
+            <a href="/dashboard/">Panel</a>
+        </div>
+        <div class="login-nav-right">
+            <form method="post" action="/accounts/logout/" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-link p-0 login-nav-link" type="submit">Cerrar sesion</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="update-card">
+        <h1 class="update-title">{{ title }}</h1>
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {{ form.as_p }}
-            <button class="btn btn-primary" type="submit">Save</button>
+            <div class="update-actions">
+                <button class="btn btn-primary" type="submit">Guardar</button>
+            </div>
         </form>
     </div>
-</div>
+</section>
+{% else %}
+<style>
+    :root {
+        --login-bg-image: url("/static/img/Fondo.png");
+    }
+
+    body {
+        background: #0b1220;
+        margin: 0;
+    }
+
+    main.container {
+        max-width: 100%;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .navbar {
+        display: none !important;
+    }
+
+    .ticket-form-page {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 4.5rem 1.5rem 4.5rem;
+        background:
+            linear-gradient(120deg, rgba(8, 13, 24, 0.86), rgba(8, 13, 24, 0.35)),
+            radial-gradient(1100px 420px at 10% -10%, rgba(37, 99, 235, 0.28), transparent 55%),
+            radial-gradient(1000px 360px at 95% 5%, rgba(14, 116, 144, 0.28), transparent 60%),
+            var(--login-bg-image);
+        background-size: cover;
+        background-position: center;
+    }
+
+
+    .login-nav {
+        position: absolute;
+        top: 0.75rem;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2.5rem;
+        font-size: 0.85rem;
+    }
+
+    .login-nav-left,
+    .login-nav-right {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .login-nav a {
+        color: rgba(248, 250, 252, 0.9);
+        text-decoration: none;
+        padding: 0.1rem 0.1rem;
+        border-bottom: 1px solid transparent;
+        transition: color 160ms ease, border-color 160ms ease;
+    }
+
+    .login-nav a:hover {
+        color: #ffffff;
+        border-color: rgba(248, 250, 252, 0.7);
+    }
+
+    .ticket-form-card {
+        width: min(520px, 100%);
+        padding: 2.4rem 2.5rem 2.6rem;
+        border-radius: 22px;
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px solid rgba(248, 250, 252, 0.18);
+        box-shadow:
+            0 1px 1px rgba(15, 23, 42, 0.08),
+            0 18px 40px rgba(15, 23, 42, 0.22),
+            0 44px 100px rgba(15, 23, 42, 0.26);
+        backdrop-filter: blur(26px) saturate(120%);
+        color: rgba(248, 250, 252, 0.92);
+    }
+
+    .ticket-form-title {
+        margin: 0 0 1.5rem;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .ticket-form-group {
+        margin-bottom: 1rem;
+    }
+
+    .ticket-form-label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+    }
+
+    .ticket-form-label .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(96, 165, 250, 0.9);
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+    }
+
+    .glass-input {
+        background: rgba(15, 23, 42, 0.38) !important;
+        border: 1px solid rgba(248, 250, 252, 0.22) !important;
+        color: rgba(248, 250, 252, 0.92) !important;
+    }
+
+    .glass-input::placeholder {
+        color: rgba(248, 250, 252, 0.6);
+    }
+
+    .ticket-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .ticket-form-actions {
+        margin-top: 1.5rem;
+        text-align: center;
+    }
+
+    .ticket-form-actions .btn {
+        min-width: 180px;
+        padding: 0.65rem 1.2rem;
+        font-weight: 600;
+        border-radius: 12px;
+        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+    }
+
+    @media (max-width: 576px) {
+        .ticket-form-card {
+            padding: 2rem 1.6rem 2.2rem;
+        }
+
+        .ticket-form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="ticket-form-page">
+    <nav class="login-nav" aria-label="Principal">
+        <div class="login-nav-left">
+            <a href="/">ITSM</a>
+            <a href="/">Mis Tickets</a>
+            <a href="/tech/">Tecnico</a>
+            <a href="/dashboard/">Panel</a>
+        </div>
+        <div class="login-nav-right">
+            <a href="/accounts/logout/">Cerrar sesion</a>
+        </div>
+    </nav>
+    <div class="ticket-form-card">
+        <h1 class="ticket-form-title">{{ title }}</h1>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="ticket-form-group">
+                <label class="ticket-form-label" for="{{ form.subject.id_for_label }}">
+                    <span class="dot" aria-hidden="true"></span>
+                    Asunto
+                </label>
+                {{ form.subject }}
+                {{ form.subject.errors }}
+            </div>
+            <div class="ticket-form-group">
+                <label class="ticket-form-label" for="{{ form.category.id_for_label }}">
+                    <span class="dot" aria-hidden="true"></span>
+                    Categoria
+                </label>
+                {{ form.category }}
+                {{ form.category.errors }}
+            </div>
+            <div class="ticket-form-group">
+                <label class="ticket-form-label" for="{{ form.description.id_for_label }}">
+                    <span class="dot" aria-hidden="true"></span>
+                    Descripcion
+                </label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+            <div class="ticket-form-group">
+                <label class="ticket-form-label" for="{{ form.attachment.id_for_label }}">
+                    <span class="dot" aria-hidden="true"></span>
+                    Adjunto
+                </label>
+                {{ form.attachment }}
+                {{ form.attachment.errors }}
+            </div>
+            <div class="ticket-form-grid">
+                <div class="ticket-form-group">
+                    <label class="ticket-form-label" for="{{ form.urgency.id_for_label }}">
+                        <span class="dot" aria-hidden="true"></span>
+                        Urgencia
+                    </label>
+                    {{ form.urgency }}
+                    {{ form.urgency.errors }}
+                </div>
+                <div class="ticket-form-group">
+                    <label class="ticket-form-label" for="{{ form.impact.id_for_label }}">
+                        <span class="dot" aria-hidden="true"></span>
+                        Impacto
+                    </label>
+                    {{ form.impact }}
+                    {{ form.impact.errors }}
+                </div>
+            </div>
+            <div class="ticket-form-actions">
+                <button class="btn btn-primary" type="submit">Guardar Ticket</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endif %}
 {% endblock %}

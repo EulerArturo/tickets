@@ -43,12 +43,20 @@ def ticket_create(request):
     else:
         form = TicketForm()
 
-    return render(request, "tickets/form.html", {"form": form, "title": "New Ticket"})
+    return render(request, "tickets/form.html", {"form": form, "title": "Nuevo Ticket"})
 
 
 @login_required
 def ticket_detail(request, ticket_id: int):
     ticket = get_object_or_404(Ticket, pk=ticket_id)
+    if request.user.is_superuser or is_coordinator(request.user):
+        pass
+    elif is_tech(request.user):
+        if ticket.assigned_to_id != request.user.id:
+            return forbidden(request)
+    else:
+        if ticket.created_by_id != request.user.id:
+            return forbidden(request)
     comments = ticket.comments.select_related("author").order_by("created_at")
 
     if request.method == "POST":
@@ -125,7 +133,7 @@ def tech_ticket_update(request, ticket_id: int):
         form = TicketUpdateForm(instance=ticket)
 
     return render(
-        request, "tickets/form.html", {"form": form, "title": "Update Ticket"}
+        request, "tickets/form.html", {"form": form, "title": "Actualizar Ticket"}
     )
 
 
@@ -207,15 +215,15 @@ def dashboard_export_csv(request):
     response["Content-Disposition"] = "attachment; filename=dashboard_export.csv"
 
     writer = csv.writer(response)
-    writer.writerow(["Tickets by Category"])
-    writer.writerow(["Category", "Total"])
+    writer.writerow(["Tickets por categoria"])
+    writer.writerow(["Categoria", "Total"])
     category_names = dict(Ticket.Category.choices)
     for row in tickets_by_category:
         writer.writerow([category_names.get(row["category"], row["category"]), row["total"]])
 
     writer.writerow([])
-    writer.writerow(["Workload by Technician"])
-    writer.writerow(["Technician", "Open tickets"])
+    writer.writerow(["Carga por tecnico"])
+    writer.writerow(["Tecnico", "Tickets abiertos"])
     for tech in workload_by_tech:
         writer.writerow([tech.username, tech.open_count])
 
